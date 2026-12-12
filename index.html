@@ -199,7 +199,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:3px;bac
 <button id="topRedo" class="mini" type="button">▶ Redo (Ctrl+Y)</button>
 <span class="version" id="deviceBadge">Win / Touch</span>
 <span class="dot">● Ready</span>
-<span class="version">X Edition 10.0</span>
+<span class="version">X Edition 10.0 · Laptop Turbo</span>
 </div>
 </header>
 
@@ -246,6 +246,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:3px;bac
 <button type="button" id="vpLightsToggleBtn" class="active">Lights: On</button>
 <button type="button" id="snapGridBtn">Snap: Off</button>
 <button type="button" id="fastLodBtn" class="active" title="Decimate dense meshes only while dragging">Fast Drag: On</button>
+<button type="button" id="laptopTurboBtn" class="active" title="Aggressive laptop CPU/fill-rate optimization">Laptop Turbo: On</button>
 <button type="button" id="fitFullBtn" title="Frame full active robot/model cleanly">Fit Full</button>
 <button type="button" id="overlayBtn">Overlays</button>
 <div id="overlayPopover" class="vp-popover">
@@ -1119,8 +1120,9 @@ function getBounds(m){
 function resize(forceDraw){
  updateDeviceBadge();
  var w=Math.max(1,Math.floor(canvas.clientWidth)),h=Math.max(1,Math.floor(canvas.clientHeight));
- var dpr=Math.min(window.devicePixelRatio||1,isSmallScreen?1.5:2);
- var scale=Math.min(dpr,maxRenderWidth/Math.max(1,w*dpr),maxRenderHeight/Math.max(1,h*dpr))*perfScale;
+ var dpr=Math.min(window.devicePixelRatio||1,isSmallScreen?1.15:1.0);
+ var dragFactor=(fastDragLod&&isPointerDragging)?0.65:1.0;
+ var scale=Math.min(dpr,maxRenderWidth/Math.max(1,w*dpr),maxRenderHeight/Math.max(1,h*dpr))*perfScale*dragFactor;
  var rw=Math.max(1,Math.floor(w*scale)),rh=Math.max(1,Math.floor(h*scale));
  if(canvas.width!==rw||canvas.height!==rh||forceDraw){canvas.width=rw;canvas.height=rh;draw();}
  drawTimeline();
@@ -1447,7 +1449,7 @@ function drawFloorShadows(casters){
 
 /* ===== SCENE DRAW & PICKING ===== */
 var projX=new Float32Array(65536),projY=new Float32Array(65536),projZ=new Float32Array(65536),projUsed=0;
-var MAX_IT_CAP=131072;
+var MAX_IT_CAP=1048576;
 var itFace=new Array(MAX_IT_CAP),itBase=new Int32Array(MAX_IT_CAP),itDepth=new Float32Array(MAX_IT_CAP),itColor=new Array(MAX_IT_CAP),itSel=new Uint8Array(MAX_IT_CAP),itItemId=new Array(MAX_IT_CAP),itCount=0,order=new Int32Array(MAX_IT_CAP);
 var pickTargets=[];
 var fastDragLod=true;
@@ -1463,45 +1465,92 @@ function tintMul(it){
  if(it._tintSrc!==t){var r=hexToRgb(t);it._tintSrc=t;it._tintM=[r[0]/255,r[1]/255,r[2]/255];}
  return it._tintM;
 }
+var cachedFaceColors=new Array(MAX_IT_CAP);
+var cachedFaceSig="";
 function pushInstance(it,m,X,isAct,offX,mir,tm,w,h){
- var V=m.vertices,nv=V.length;ensureProj(nv);
+ var V=m.vertices,nv=V.length;if(!nv)return;
+ ensureProj(nv);
  var base=projUsed,A=X.A,bx=X.bx,by=X.by,bz=X.bz,def=isAct&&modActive,i;
  var a0=A[0],a1=A[1],a2=A[2],a3=A[3],a4=A[4],a5=A[5],a6=A[6],a7=A[7],a8=A[8];
- var mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9,fo=camF/24;
+ var mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9,fo=camF/24,isOrtho=camOrtho,camFactor=camF;
+ var pxArr=projX,pyArr=projY,pzArr=projZ;
  for(i=0;i<nv;i++){
   var s=V[i],x=s[0],y=s[1],z=s[2];
   if(def){deform(x,y,z);x=DX;y=DY;z=DZ;}
   x=x*mir+offX;
   var xx=a0*x+a1*y+a2*z+bx,yy=a3*x+a4*y+a5*z+by,zz=a6*x+a7*y+a8*z+bz;
-  var sc=camOrtho?fo:camF/(24-zz>0.65?24-zz:0.65),sx=CW+xx*sc,sy=CH-yy*sc;
-  projX[base+i]=sx;projY[base+i]=sy;projZ[base+i]=zz;
+  var denom=24-zz;if(denom<0.65)denom=0.65;
+  var sc=isOrtho?fo:(camFactor/denom);
+  var sx=CW+xx*sc,sy=CH-yy*sc;
+  var idx=base+i;
+  pxArr[idx]=sx;pyArr[idx]=sy;pzArr[idx]=zz;
   if(sx<mnx)mnx=sx;if(sx>mxx)mxx=sx;if(sy<mny)mny=sy;if(sy>mxy)mxy=sy;
  }
- if(mxx<-30||mnx>w+30||mxy<-30||mny>h+30)return;
+ if(mxx<-40||mnx>w+40||mxy<-40||mny>h+40)return;
  projUsed+=nv;
  projW(X.wx+offX,X.wy,X.wz);
  pickTargets.push({id:it.id,sx:PX,sy:PY,z:PZ,r:Math.max(18,Math.min(60,(mxx-mnx)*0.35))});
  var wire=shadeMode==="wireframe"||blenderMode==="edit",F=m.faces,cull=m.cull&&shadeMode!=="xray";
- var stepStride=(fastDragLod&&isPointerDragging&&F.length>10000)?Math.max(1,Math.floor(F.length/9000)):1;
- for(var fi=0;fi<F.length&&itCount<MAX_IT_CAP;fi+=stepStride){
+ var faceCount=F.length;
+ var draggingFast=(fastDragLod&&isPointerDragging&&faceCount>4500);
+ var stride=draggingFast?2:1;
+ var tKey=tm[0].toFixed(2)+","+tm[1].toFixed(2)+","+tm[2].toFixed(2);
+ var instColorKey=shadeCacheSig+"#"+tKey+"#"+offX.toFixed(2)+"#"+mir;
+ var useInstCache=!needWorld&&!wire&&!def;
+ var cacheMap=useInstCache?(m._instColorMap||(m._instColorMap={})):null;
+ var cachedCols=useInstCache?(cacheMap[instColorKey]||(cacheMap[instColorKey]=new Array(faceCount))):null;
+ for(var fi=0;fi<faceCount;fi+=stride){
+  if(itCount>=MAX_IT_CAP)break;
   var f=F[fi],vi=f.v,i0=base+vi[0];
   if(cull){
    var i1=base+vi[1],i2=base+vi[2];
-   var area=(projX[i1]-projX[i0])*(projY[i2]-projY[i0])-(projY[i1]-projY[i0])*(projX[i2]-projX[i0]);
+   var area=(pxArr[i1]-pxArr[i0])*(pyArr[i2]-pyArr[i0])-(pyArr[i1]-pyArr[i0])*(pxArr[i2]-pxArr[i0]);
    if(mir>0?area>=0:area<=0)continue;
   }
-  var sum=0,mn=1e9,vn=vi.length;
-  for(var j=0;j<vn;j++){var zv=projZ[base+vi[j]];sum+=zv;if(zv<mn)mn=zv;}
+  var vn=vi.length,sum=pzArr[i0],mn=pzArr[i0];
+  for(var j=1;j<vn;j++){var zv=pzArr[base+vi[j]];sum+=zv;if(zv<mn)mn=zv;}
   var col=null;
   if(!wire){
-   var v0=V[vi[0]],ox=v0[0],oy=v0[1],oz=v0[2];
-   if(needWorld){if(def){deform(ox,oy,oz);ox=DX;oy=DY;oz=DZ;}ox=ox*mir+offX;}
-   col=shadeFace(f,X,tm,ox,oy,oz);
+   if(useInstCache){
+    col=cachedCols[fi];
+    if(!col){
+     var v0=V[vi[0]];
+     col=shadeFace(f,X,tm,v0[0]*mir+offX,v0[1],v0[2]);
+     cachedCols[fi]=col;
+    }
+   }else{
+    var v0=V[vi[0]],ox=v0[0],oy=v0[1],oz=v0[2];
+    if(needWorld){if(def){deform(ox,oy,oz);ox=DX;oy=DY;oz=DZ;}ox=ox*mir+offX;}
+    col=shadeFace(f,X,tm,ox,oy,oz);
+   }
   }
   itFace[itCount]=f;itBase[itCount]=base;itDepth[itCount]=mn*0.65+(sum/vn)*0.35;itColor[itCount]=col;itSel[itCount]=isAct;itItemId[itCount]=it.id;itCount++;
  }
 }
-function cmpDepth(a,b){return itDepth[a]-itDepth[b];}
+function sortFacesByDepth(ord, depth, count){
+ if(count<=1)return;
+ var lo=0,hi=count-1,stackLo=new Int32Array(128),stackHi=new Int32Array(128),sp=0;
+ stackLo[sp]=lo;stackHi[sp]=hi;sp++;
+ while(sp>0){
+  hi=stackHi[--sp];lo=stackLo[sp];
+  if(hi-lo<=24){
+   for(var i=lo+1;i<=hi;i++){
+    var key=ord[i],kv=depth[key],j=i-1;
+    while(j>=lo&&depth[ord[j]]>kv){ord[j+1]=ord[j];j--;}
+    ord[j+1]=key;
+   }
+   continue;
+  }
+  var mid=(lo+hi)>>1,piv=depth[ord[mid]],i=lo,j=hi;
+  while(i<=j){
+   while(depth[ord[i]]<piv)i++;
+   while(depth[ord[j]]>piv)j--;
+   if(i<=j){var tmp=ord[i];ord[i]=ord[j];ord[j]=tmp;i++;j--;}
+  }
+  if(lo<j){stackLo[sp]=lo;stackHi[sp]=j;sp++;}
+  if(i<hi){stackLo[sp]=i;stackHi[sp]=hi;sp++;}
+ }
+}
 function drawSceneItems(){
  prepFrame();
  shadeCacheSig=computeShadeSig();
@@ -1520,7 +1569,7 @@ function drawSceneItems(){
   if(!isRoomItem(it))casters.push({b:getBounds(m),X:X});
  }
  if(!mainX)mainX=buildXf(pose);
- drawFloorShadows(casters);
+ if(!(fastDragLod&&isPointerDragging))drawFloorShadows(casters);
  for(i=0;i<list.length;i++){
   var e=list[i],tm=tintMul(e.it),arr=e.isAct?Math.max(1,modifiers.arrayCount):1,step=e.isAct?modifiers.arrayStep:0,mir=e.isAct&&modifiers.mirrorX;
   for(var ai=0;ai<arr;ai++){
@@ -1531,7 +1580,7 @@ function drawSceneItems(){
  }
  for(k=0;k<itCount;k++)order[k]=k;
  var activeOrder=order.subarray(0,itCount);
- activeOrder.sort(cmpDepth);
+ sortFacesByDepth(activeOrder,itDepth,itCount);
  var wire=shadeMode==="wireframe"||blenderMode==="edit",xray=shadeMode==="xray",edges=overlays.edges&&itCount<2200&&!wire,editVerts=blenderMode==="edit"&&itCount<500;
  if(xray)ctx.globalAlpha=0.45;
  var lastFill="",fastDraw=itCount>8000;
@@ -1552,9 +1601,8 @@ function drawSceneItems(){
    ctx.beginPath();ctx.moveTo(projX[base+vi[0]],projY[base+vi[0]]);
    for(var j=1;j<n;j++)ctx.lineTo(projX[base+vi[j]],projY[base+vi[j]]);
    ctx.closePath();
-   var fc=itColor[q];if(fc!==lastFill){ctx.fillStyle=fc;lastFill=fc;}
+   var fc=itColor[q]||"#7aa2f7";if(fc!==lastFill){ctx.fillStyle=fc;lastFill=fc;}
    ctx.fill();
-   if(!fastDraw&&sel){ctx.globalAlpha=1;ctx.strokeStyle="#fff";ctx.lineWidth=0.7;ctx.stroke();ctx.globalAlpha=0.45;}
   }
  }else{
   // Batched solid rendering: groups consecutive faces sharing the same fill color
@@ -1593,7 +1641,8 @@ function drawSceneItems(){
    ctx.closePath();
   }
   if(batchOpen)ctx.fill();
-  if(!fastDraw&&(overlays.wire||edges)){
+  var allowEdges=(overlays.wire||edges)&&!(fastDragLod&&isPointerDragging)&&itCount<3500;
+  if(allowEdges){
    ctx.lineWidth=overlays.wire?0.85:0.55;
    ctx.strokeStyle=overlays.wire?"rgba(220,235,255,.42)":"rgba(0,0,0,.35)";
    ctx.beginPath();
@@ -2146,6 +2195,7 @@ var mobileTouchMode="orbit";
 
  function down(x,y,shift,right){
   dragging=true;isPointerDragging=true;downX=x;downY=y;
+  if(fastDragLod)resize(true);
   panMode=!!(shift||right||(isSmallScreen&&mobileTouchMode==="pan"));
   lastX=x;lastY=y;undoPushed=false;canvas.className=liveTransformActive?"transforming":"dragging";
  }
@@ -2165,7 +2215,9 @@ var mobileTouchMode="orbit";
  function up(x,y){
   if(!dragging)return;
   var movedDist=Math.abs((x||lastX)-downX)+Math.abs((y||lastY)-downY);
-  dragging=false;isPointerDragging=false;requestDraw();panMode=false;canvas.className=liveTransformActive?"transforming":"";
+  var wasDrag=dragging;
+  dragging=false;isPointerDragging=false;panMode=false;
+  if(wasDrag&&fastDragLod)resize(true);else requestDraw();canvas.className=liveTransformActive?"transforming":"";
   if(movedDist<5&&!undoPushed&&typeof x==="number")pickAtCanvas(x,y);
   if(undoPushed){rememberCameraDraft();if(trackMode==="camera"&&$("autokey").checked)saveKey(true);updateUI();}
  }
@@ -2476,7 +2528,19 @@ for(var ti=0;ti<tabEls.length;ti++)tabEls[ti].onclick=function(){toggleSection(t
  var sb=document.querySelectorAll("#shadeBar [data-shade]");
  for(var i=0;i<sb.length;i++)sb[i].onclick=function(){setShadeMode(this.getAttribute("data-shade"));};
  snapBtn.onclick=function(){snapGrid=!snapGrid;snapBtn.textContent="Snap: "+(snapGrid?"On":"Off");snapBtn.className=snapGrid?"active":"";say(snapGrid?"Grid snap enabled (0.5)":"Grid snap disabled");};
+ var laptopTurbo=true;
  var lodBtn=$("fastLodBtn");if(lodBtn)lodBtn.onclick=function(){fastDragLod=!fastDragLod;lodBtn.textContent="Fast Drag: "+(fastDragLod?"On":"Off");lodBtn.className=fastDragLod?"active":"";draw();say("Fast Drag LOD "+(fastDragLod?"enabled":"disabled"));};
+ var turboBtn=$("laptopTurboBtn");if(turboBtn)turboBtn.onclick=function(){
+  laptopTurbo=!laptopTurbo;
+  turboBtn.textContent="Laptop Turbo: "+(laptopTurbo?"On":"Off");
+  turboBtn.className=laptopTurbo?"active":"";
+  if(laptopTurbo){fastDragLod=true;maxRenderWidth=1366;maxRenderHeight=768;perfScale=Math.min(perfScale,0.9);}
+  else{maxRenderWidth=1920;maxRenderHeight=1080;perfScale=1.0;}
+  if(lodBtn){lodBtn.textContent="Fast Drag: "+(fastDragLod?"On":"Off");lodBtn.className=fastDragLod?"active":"";}
+  resize(true);
+  say(laptopTurbo?"Laptop Turbo ON (capped render size & fast drag)":"Laptop Turbo OFF (full resolution)");
+ };
+ if(laptopTurbo){maxRenderWidth=1366;maxRenderHeight=768;}
  var fitBtn=$("fitFullBtn");if(fitBtn)fitBtn.onclick=function(){
   pushUndo();
   var cur=getActiveSceneItem(),mv=(cur&&!isLightItem(cur))?movePosFor(pose):{x:0,z:0};
