@@ -8,7 +8,7 @@
     #hud {
       position: fixed; top: 12px; left: 12px; z-index: 10;
       background: rgba(0, 0, 0, 0.75); padding: 10px 12px; border-radius: 6px; font-size: 13px;
-      display: flex; gap: 10px; align-items: center;
+      display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
     }
   </style>
   <script type="importmap">
@@ -22,9 +22,21 @@
 </head>
 <body>
   <div id="hud">
-    <span id="status">Starting module...</span>
+    <span id="status">Starting...</span>
     <input id="fileInput" type="file" accept=".glb" />
   </div>
+
+  <!-- 1. Plain diagnostic script (runs even if modules or importmaps don't) -->
+  <script>
+    const statusEl = document.getElementById('status');
+    const supportsImportMap = Boolean(HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'));
+    statusEl.textContent =
+      'Protocol: ' + location.protocol +
+      ' | importmap: ' + supportsImportMap +
+      ' | Waiting on module...';
+  </script>
+
+  <!-- 2. The module script -->
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -32,7 +44,7 @@
 
     const statusEl = document.getElementById('status');
     const fileInput = document.getElementById('fileInput');
-    statusEl.textContent = 'Ready. Loading ./robot.glb...';
+    statusEl.textContent = 'Module started. Loading ./robot.glb...';
 
     window.addEventListener('error', (e) => {
       statusEl.textContent = 'Error: ' + e.message;
@@ -125,4 +137,4 @@
     animate();
   </script>
 </body>
-</html
+</html>
