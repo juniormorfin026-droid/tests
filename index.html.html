@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#202124">
+<title>My Web Project | 3D Studio</title>
+<style>
+:root{--bg:#202124;--panel:#292b2f;--panel2:#323438;--line:#414348;--text:#e6e6e6;--muted:#a5a7ab;--accent:#e47735;--accent2:#ff9a52;--viewport:#34383d;--field:#1c1e21;--shadow:0 10px 28px #0005}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;font:13px/1.4 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;color:var(--text);background:var(--bg)}
+body.light{--bg:#d8dadd;--panel:#eceeef;--panel2:#dfe1e4;--line:#c2c5c9;--text:#202124;--muted:#62666b;--accent:#d76b2b;--accent2:#a94b19;--viewport:#aeb4bb;--field:#f8f9fa;--shadow:0 10px 28px #0002}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:4px;padding:6px 9px;transition:background .16s,border-color .16s,transform .16s}button:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--panel2))}button:active{transform:translateY(1px)}button.active,.primary{background:var(--accent);border-color:var(--accent);color:#fff}.iconbtn{width:30px;height:28px;padding:3px;display:grid;place-items:center}.topbar{height:42px;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line)}.brand{font-weight:800;letter-spacing:.3px;white-space:nowrap}.brand b{color:var(--accent)}.menubar{display:flex;gap:3px}.menubar button{border:0;background:transparent;padding:5px 8px}.top-spacer{flex:1}.status{font-size:11px;color:var(--muted)}.workspace{height:calc(100% - 42px);display:grid;grid-template-rows:36px minmax(0,1fr) 25px}.workspacebar{display:flex;align-items:center;gap:5px;padding:3px 8px;background:var(--panel);border-bottom:1px solid var(--line)}.workspacebar button{padding:4px 11px;border:0;background:transparent}.workspacebar button.active{background:var(--panel2);color:var(--accent2);box-shadow:inset 0 -2px var(--accent)}.main{min-height:0;display:grid;grid-template-columns: minmax(0,1fr) 300px}.viewport-wrap{min-width:0;min-height:0;position:relative;background:var(--viewport);overflow:hidden}.viewport-head{position:absolute;z-index:2;top:9px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}.viewport-head>*{pointer-events:auto}.pill{background:#17191dcc;border:1px solid #ffffff24;color:#eee;border-radius:4px;padding:5px 8px;font-size:11px;backdrop-filter:blur(8px)}#viewport{width:100%;height:100%;display:block;touch-action:none}.toolbar{position:absolute;left:10px;top:54px;display:flex;flex-direction:column;gap:5px;z-index:3}.toolbar button{width:34px;height:34px;background:#222831e8;border-color:#687079;color:#eee;font-size:15px}.toolbar button.active{background:var(--accent);border-color:#ffb078}.hint{position:absolute;bottom:10px;left:10px;background:#17191dcc;color:#eee;border:1px solid #ffffff24;padding:6px 9px;border-radius:4px;font-size:11px;pointer-events:none}.right{min-height:0;display:grid;grid-template-rows: minmax(130px,38%) minmax(0,1fr);background:var(--panel);border-left:1px solid var(--line)}.panel{min-height:0;display:flex;flex-direction:column;border-bottom:1px solid var(--line)}.panel-title{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;font-weight:700;background:var(--panel2);border-bottom:1px solid var(--line)}.panel-body{padding:9px;overflow:auto;min-height:0}.outliner-row{display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:3px;cursor:pointer}.outliner-row:hover{background:var(--panel2)}.outliner-row.selected{background:color-mix(in srgb,var(--accent) 24%,var(--panel));outline:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}.outliner-row .objname{flex:1}.objicon{color:var(--accent2);width:17px;text-align:center}.muted{color:var(--muted)}.section{font-size:10px;letter-spacing:.8px;color:var(--muted);font-weight:800;margin:3px 0 8px;text-transform:uppercase}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}.field{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}.field label{font-size:11px;color:var(--muted)}input,select{background:var(--field);border:1px solid var(--line);border-radius:4px;padding:6px 7px;min-width:0;width:100%;outline:none}input:focus,select:focus{border-color:var(--accent)}.axis{display:grid;grid-template-columns:20px 1fr 1fr 1fr;gap:4px;align-items:center;margin-bottom:5px}.axis strong{font-size:11px}.axis input{padding:5px 4px}.tabs{display:flex;gap:3px;padding:7px 8px;border-bottom:1px solid var(--line)}.tabs button{flex:1;padding:5px 2px;font-size:11px}.toolgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.toolgrid button{padding:8px 3px;font-size:11px}.bottom{display:flex;align-items:center;gap:12px;padding:0 9px;background:var(--panel);border-top:1px solid var(--line);font-size:10px;color:var(--muted)}.bottom span:last-child{margin-left:auto}.timeline{height:100%;display:none;grid-column:1/-1;background:var(--panel);border-top:1px solid var(--line);padding:8px}.timeline.show{display:block}.timeline-track{height:35px;border:1px solid var(--line);background:repeating-linear-gradient(90deg,transparent 0 39px,var(--line) 40px);margin-top:8px;position:relative}.playhead{position:absolute;top:0;bottom:0;left:12%;width:2px;background:var(--accent)}.toast{position:absolute;z-index:8;bottom:45px;left:50%;transform:translate(-50%,10px);background:#16191d;color:#fff;border:1px solid var(--accent);border-radius:5px;padding:8px 12px;opacity:0;transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}.modal-backdrop{position:fixed;inset:0;background:#0009;z-index:10;display:none;place-items:center}.modal-backdrop.show{display:grid}.modal{width:min(440px,calc(100% - 30px));background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:16px}.modal h2{font-size:16px;margin:0 0 12px}.modal-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:15px}.searchbox{width:min(230px,25vw)}.mobile-menu{display:none}
+@media(max-width:850px){.main{grid-template-columns:minmax(0,1fr) 255px}.menubar{display:none}.searchbox{width:150px}}
+@media(max-width:620px){html,body{overflow:auto}.topbar{height:42px}.workspace{height:calc(100% - 42px);min-height:650px;grid-template-rows:36px minmax(450px,1fr) 25px}.main{grid-template-columns:1fr;grid-template-rows:minmax(330px,1fr) 270px}.right{grid-template-columns:1fr 1fr;grid-template-rows:1fr;border-left:0;border-top:1px solid var(--line)}.panel{border-bottom:0;border-right:1px solid var(--line)}.workspacebar{overflow-x:auto}.workspacebar button{white-space:nowrap}.status{display:none}.searchbox{width:105px}.brand{font-size:12px}.hint{max-width:85%;font-size:10px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><b>◈</b> MY WEB PROJECT</div>
+  <nav class="menubar">
+    <button id="fileMenu">File ▾</button><button id="addMenu">Add ▾</button><button id="viewMenu">View ▾</button><button id="helpMenu">Help</button>
+  </nav>
+  <div class="top-spacer"></div>
+  <input class="searchbox" id="search" placeholder="Search objects / tools  ⌕" aria-label="Search objects and tools">
+  <button id="themeBtn" title="Toggle theme" class="iconbtn">☼</button>
+  <button id="saveBtn" class="primary">Save</button>
+</header>
+<div class="workspace">
+  <div class="workspacebar">
+    <button class="active" data-workspace="Layout">Layout</button><button data-workspace="Modeling">Modeling</button><button data-workspace="Sculpting">Sculpting</button><button data-workspace="Animation">Animation</button><button data-workspace="Rendering">Rendering</button>
+    <div class="top-spacer"></div><span class="status" id="workspaceLabel">Layout workspace</span>
+  </div>
+  <main class="main">
+    <section class="viewport-wrap">
+      <div class="viewport-head"><span class="pill" id="viewLabel">USER PERSPECTIVE</span><span class="pill" id="sceneLabel">Collection | 3 Objects</span></div>
+      <div class="toolbar" aria-label="Viewport tools">
+        <button class="active" data-tool="select" title="Select">↖</button>
+        <button data-tool="move" title="Move">✥</button>
+        <button data-tool="rotate" title="Rotate">⟳</button>
+        <button data-tool="scale" title="Scale">⤢</button>
+        <button data-tool="add" title="Add object">＋</button>
+      </div>
+      <canvas id="viewport"></canvas>
+      <div class="hint">MMB orbit · Scroll zoom · Shift + MMB pan · Select objects in viewport or Outliner</div>
+    </section>
+    <aside class="right">
+      <section class="panel">
+        <div class="panel-title"><span>▤ OUTLINER</span><span class="muted">SCENE COLLECTION</span></div>
+        <div class="panel-body" id="outliner"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-title"><span>◉ PROPERTIES</span><span class="muted" id="propType">OBJECT</span></div>
+        <div class="tabs"><button class="active" data-tab="item">Item</button><button data-tab="tool">Tool</button><button data-tab="scene">Scene</button></div>
+        <div class="panel-body" id="properties"></div>
+      </section>
+    </aside>
+    <section class="timeline" id="timeline"><div class="section">Timeline · 24 FPS</div><button id="playBtn">▶ Play</button> <button id="keyBtn">◇ Insert Keyframe</button><span class="muted" id="frameLabel">Frame 1</span><div class="timeline-track"><div class="playhead" id="playhead"></div></div></section>
+  </main>
+  <footer class="bottom"><span id="bottomTool">Select Tool</span><span>Collection</span><span id="bottomSelection">Cube</span><span>Blender-inspired web workspace</span></footer>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal-backdrop" id="modal">
+  <div class="modal"><h2 id="modalTitle">Add Object</h2><div id="modalContent"></div><div class="modal-actions"><button id="modalCancel">Cancel</button><button class="primary" id="modalOk">Confirm</button></div></div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+
+const $=id=>document.getElementById(id);
+const canvas=$('viewport');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x34383d);
+const camera=new THREE.PerspectiveCamera(50,1,.1,1000);camera.position.set(7,6,8);
+const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.target.set(0,1,0);
+scene.add(new THREE.HemisphereLight(0xc8d8ff,0x34313a,2));
+const keyLight=new THREE.DirectionalLight(0xffffff,3);keyLight.position.set(5,9,6);keyLight.castShadow=true;keyLight.shadow.mapSize.set(2048,2048);keyLight.shadow.camera.left=-10;keyLight.shadow.camera.right=10;keyLight.shadow.camera.top=10;keyLight.shadow.camera.bottom=-10;scene.add(keyLight);
+const fill=new THREE.DirectionalLight(0xffd2aa,.8);fill.position.set(-5,4,-4);scene.add(fill);
+const grid=new THREE.GridHelper(20,20,0x73777d,0x51565d);grid.position.y=.002;scene.add(grid);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x45494f,roughness:.92}));floor.rotation.x=-Math.PI/2;floor.position.y=-.015;floor.receiveShadow=true;scene.add(floor);
+const axes=new THREE.AxesHelper(1.7);axes.position.set(-4.5,.02,-4.5);scene.add(axes);
+let objects=[],selected=null,activeTool='select',activeTab='item',workspace='Layout',playing=false,frame=1;
+const mat=()=>new THREE.MeshStandardMaterial({color:0x9a9da3,roughness:.55,metalness:.12});
+function addObject(type='Cube',name){let geo;if(type==='Cube')geo=new THREE.BoxGeometry(2,2,2);else if(type==='Sphere')geo=new THREE.SphereGeometry(1,32,20);else if(type==='Cylinder')geo=new THREE.CylinderGeometry(1,1,2,32);else if(type==='Cone')geo=new THREE.ConeGeometry(1,2,32);else if(type==='Torus')geo=new THREE.TorusGeometry(1,.28,16,48);else if(type==='Plane')geo=new THREE.PlaneGeometry(2,2);else geo=new THREE.BoxGeometry(1,1,1);
+ const mesh=new THREE.Mesh(geo,mat());mesh.name=name||type;mesh.castShadow=true;mesh.receiveShadow=true;mesh.position.set(objects.length?((objects.length%3)-1)*2.5:0,type==='Plane'?1:1,objects.length?Math.floor(objects.length/3)*2:0);if(type==='Plane')mesh.rotation.x=-Math.PI/2;scene.add(mesh);objects.push(mesh);select(mesh);renderOutliner();toast(type+' added');return mesh}
+function select(obj){selected=obj;renderOutliner();renderProperties();$('bottomSelection').textContent=obj?obj.name:'Nothing selected'}
+function renderOutliner(){const box=$('outliner');box.innerHTML='<div class="outliner-row"><span class="objicon">▱</span><b>Scene Collection</b></div>'+objects.map((o,i)=>`<div class="outliner-row ${o===selected?'selected':''}" data-index="${i}"><span class="objicon">${o.geometry.type.includes('Sphere')?'◉':o.geometry.type.includes('Torus')?'◎':'◇'}</span><span class="objname">${escapeHtml(o.name)}</span><span class="muted">◉</span></div>`).join('');box.querySelectorAll('[data-index]').forEach(row=>row.onclick=()=>select(objects[+row.dataset.index])) ;$('sceneLabel').textContent=`Collection | ${objects.length} Objects`}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderProperties(){const p=$('properties');$('propType').textContent=activeTab.toUpperCase();if(activeTab==='item'){if(!selected){p.innerHTML='<span class="muted">Select an object to edit its transform.</span>';return}const v=selected.position,r=selected.rotation,s=selected.scale;p.innerHTML=`<div class="section">Transform · Location</div>${axisInputs('loc',v)}<div class="section">Rotation · Degrees</div>${axisInputs('rot',r,true)}<div class="section">Scale</div>${axisInputs('scale',s)}<div class="field"><label>Object name</label><input id="objectName" value="${escapeHtml(selected.name)}"></div><button id="deleteObj">Delete Object</button>`;['loc','rot','scale'].forEach(kind=>['x','y','z'].forEach((axis,i)=>{$(`${kind}${axis}`).onchange=e=>{if(!selected)return;let val=Number(e.target.value)||0;if(kind==='loc')selected.position[axis]=val;else if(kind==='rot')selected.rotation[axis]=THREE.MathUtils.degToRad(val);else selected.scale[axis]=Math.max(.01,val)}}));$('objectName').onchange=e=>{selected.name=e.target.value||'Object';renderOutliner()};$('deleteObj').onclick=()=>{scene.remove(selected);objects=objects.filter(o=>o!==selected);selected=null;renderOutliner();renderProperties()}}
+else if(activeTab==='tool'){p.innerHTML=`<div class="section">Viewport tool</div><div class="toolgrid">${[['select','Select'],['move','Move'],['rotate','Rotate'],['scale','Scale'],['add','Add'],['focus','Frame']].map(([id,n])=>`<button data-action="${id}">${n}</button>`).join('')}</div><div class="section" style="margin-top:14px">Add primitive</div><div class="toolgrid">${['Cube','Sphere','Cylinder','Cone','Torus','Plane'].map(n=>`<button data-add="${n}">${n}</button>`).join('')}</div>`;p.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>setTool(b.dataset.action));p.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addObject(b.dataset.add))}
+else{p.innerHTML=`<div class="section">Scene settings</div><div class="field"><label>Viewport background</label><select id="bgSelect"><option value="dark">Blender grey</option><option value="blue">Blue grey</option><option value="black">Near black</option></select></div><div class="field"><label>Shadow quality</label><select id="shadowQuality"><option>High</option><option>Medium</option><option>Off</option></select></div><button id="resetView">Reset View</button><p class="muted">Scene data is stored locally in this browser when you save.</p>`;$('bgSelect').onchange=e=>{scene.background=new THREE.Color(e.target.value==='blue'?0x283747:e.target.value==='black'?0x16181b:0x34383d)};$('shadowQuality').onchange=e=>{keyLight.castShadow=e.target.value!=='Off';keyLight.shadow.mapSize.set(e.target.value==='High'?2048:512,e.target.value==='High'?2048:512);keyLight.shadow.needsUpdate=true};$('resetView').onclick=resetView}}
+function axisInputs(kind,v,degrees=false){return `<div class="axis"><strong>X</strong><input id="${kind}x" type="number" step=".1" value="${(degrees?THREE.MathUtils.radToDeg(v.x):v.x).toFixed(2)}"><input id="${kind}y" type="number" step=".1" value="${(degrees?THREE.MathUtils.radToDeg(v.y):v.y).toFixed(2)}"><input id="${kind}z" type="number" step=".1" value="${(degrees?THREE.MathUtils.radToDeg(v.z):v.z).toFixed(2)}"></div>`}
+function setTool(t){activeTool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));$('bottomTool').textContent=t[0].toUpperCase()+t.slice(1)+' Tool';if(t==='add')openAddModal();if(t==='focus'&&selected)focusSelected()}
+function resetView(){camera.position.set(7,6,8);controls.target.set(0,1,0);controls.update()}
+function focusSelected(){if(!selected)return;controls.target.copy(selected.position);camera.position.copy(selected.position).add(new THREE.Vector3(5,4,6));controls.update()}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),1800)}
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(canvas);resize();
+function animate(){requestAnimationFrame(animate);controls.update();if(playing){frame=frame>=250?1:frame+1;$('frameLabel').textContent='Frame '+frame;$('playhead').style.left=(frame/250*100)+'%'}renderer.render(scene,camera)}animate();
+addObject('Cube','Cube');const cameraIcon={name:'Camera'};addObject('Cube','Cube.001').position.set(3,1,0);addObject('Sphere','Sphere').position.set(-2,1,0);select(objects[0]);
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));renderProperties()});
+document.querySelectorAll('[data-workspace]').forEach(b=>b.onclick=()=>{workspace=b.dataset.workspace;document.querySelectorAll('[data-workspace]').forEach(x=>x.classList.toggle('active',x===b));$('workspaceLabel').textContent=workspace+' workspace';$('timeline').classList.toggle('show',workspace==='Animation');toast(workspace+' workspace')});
+$('themeBtn').onclick=()=>document.body.classList.toggle('light');
+$('saveBtn').onclick=saveScene;
+function saveScene(){const data={version:1,theme:document.body.classList.contains('light')?'light':'dark',objects:objects.map(o=>({name:o.name,type:o.geometry.type,position:o.position.toArray(),rotation:o.rotation.toArray(),scale:o.scale.toArray(),color:o.material.color.getHex()})),camera:{position:camera.position.toArray(),target:controls.target.toArray()}};localStorage.setItem('my-web-project-scene',JSON.stringify(data));toast('Scene saved in this browser')}
+function loadScene(){const raw=localStorage.getItem('my-web-project-scene');if(!raw){toast('No saved scene found');return}try{const d=JSON.parse(raw);objects.forEach(o=>scene.remove(o));objects=[];for(const x of d.objects){let type=x.type.includes('Sphere')?'Sphere':x.type.includes('Cylinder')?'Cylinder':x.type.includes('Cone')?'Cone':x.type.includes('Torus')?'Torus':x.type.includes('Plane')?'Plane':'Cube';let o=addObject(type,x.name);o.position.fromArray(x.position);o.rotation.fromArray(x.rotation);o.scale.fromArray(x.scale);o.material.color.setHex(x.color)}if(d.camera){camera.position.fromArray(d.camera.position);controls.target.fromArray(d.camera.target);controls.update()}document.body.classList.toggle('light',d.theme==='light');renderOutliner();toast('Scene loaded')}catch(e){toast('Could not load saved scene')}}
+function openModal(title,content,fn){$('modalTitle').textContent=title;$('modalContent').innerHTML=content;$('modal').classList.add('show');$('modalOk').onclick=()=>{fn();$('modal').classList.remove('show')}}
+function openAddModal(){openModal('Add Mesh',`<div class="field"><label>Primitive</label><select id="primitive">${['Cube','Sphere','Cylinder','Cone','Torus','Plane'].map(x=>`<option>${x}</option>`).join('')}</select></div><div class="field"><label>Object name (optional)</label><input id="newName" placeholder="e.g. MainShape"></div>`,()=>addObject($('primitive').value,$('newName').value||undefined))}
+$('modalCancel').onclick=()=>$('modal').classList.remove('show');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('show')};
+$('addMenu').onclick=openAddModal;$('fileMenu').onclick=()=>{openModal('File',`<p>Save the current scene in local browser storage or load the last saved scene.</p><div class="grid2"><button id="fileSaveBtn">Save scene</button><button id="loadSceneBtn">Load saved scene</button></div>`,()=>{});$('fileSaveBtn').onclick=()=>{saveScene();$('modal').classList.remove('show')};$('loadSceneBtn').onclick=()=>{$('modal').classList.remove('show');loadScene()}};$('viewMenu').onclick=()=>{resetView();toast('View reset')};$('helpMenu').onclick=()=>toast('Drag to orbit · Scroll to zoom · Select in Outliner');
+$('keyBtn').onclick=()=>toast('Keyframe marker added at frame '+frame);$('playBtn').onclick=()=>{playing=!playing;$('playBtn').textContent=playing?'Ⅱ Pause':'▶ Play'};
+$('search').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('.outliner-row[data-index]').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'flex':'none');if(q){const match=objects.find(o=>o.name.toLowerCase().includes(q));if(match)select(match)}});
+canvas.addEventListener('pointerdown',e=>{if(e.button!==0||activeTool!=='select')return;const rect=canvas.getBoundingClientRect(),mouse=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1),ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);const hit=ray.intersectObjects(objects,false)[0];if(hit)select(hit.object)});
+window.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if(e.key==='g')setTool('move');if(e.key==='r')setTool('rotate');if(e.key==='s')setTool('scale');if(e.key==='Delete'&&selected)$('deleteObj')?.click();if(e.key==='f')focusSelected()});
+renderOutliner();renderProperties();
+</script>
+</body>
+</html>
